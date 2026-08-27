@@ -1,0 +1,7 @@
+interface:
+  display_name: "Superbrain"
+  short_description: "召集多个 CLI 外脑进行两轮盲审并透明整合最终方案"
+  brand_color: "#FF6B35"
+  default_prompt: "Use $superbrain to solve this task with a two-round external consultation and transparent attribution."
+policy:
+  allow_implicit_invocation: false
