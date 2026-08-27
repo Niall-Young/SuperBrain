@@ -48,12 +48,15 @@ The defaults run every process in an isolated temporary working directory:
 - Claude: `claude -p --output-format json --no-session-persistence --permission-mode dontAsk --tools ""`
 - Codex: `codex exec --ephemeral --sandbox read-only --color never --json --skip-git-repo-check -C <temporary-dir> -`
 - Kimi: `kimi -p <prompt> --output-format stream-json`
+- Qoder CN: `qoderclicn -p <prompt> --output-format json --no-session-persistence --permission-mode dont_ask --max-model-request-retries 0 --max-output-tokens 4096 --tools ""`
+
+For bare executable names, resolution checks `~/.local/bin`, `~/.qoder-cn/entry`, and `~/.kimi-code/bin` before inherited `PATH`. This prevents an older Homebrew CLI from shadowing a newer user-level installation. An absolute executable in custom configuration still wins.
 
 Round 1 runs all available seats concurrently. Round 2 runs the successful Round 1 seats concurrently when at least two succeeded. Peer answers are relabeled `Peer A`, `Peer B`, and known CLI identity strings are removed before review. The main baseline is absent from both rounds.
 
 ## Adapter configuration
 
-A custom config replaces the built-in seat list while inheriting default timeout and gate values. It must contain two or three unique seats, so a consultation can never exceed six model calls. For example, this replaces Kimi with a future Grok CLI while retaining Codex:
+A custom config replaces the built-in seat list while inheriting default timeout and gate values. It must contain between two and four unique seats, so a consultation can never exceed eight model calls. For example, this replaces Kimi with a future Grok CLI while retaining Codex:
 
 ```json
 {

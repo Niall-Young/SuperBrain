@@ -72,6 +72,28 @@ BUILTIN_CONFIG: dict[str, Any] = {
             "prompt_transport": "argv",
             "output_format": "kimi-jsonl",
         },
+        {
+            "id": "qodercn",
+            "label": "Qoder CN",
+            "executable": "qoderclicn",
+            "args": [
+                "-p",
+                "{prompt}",
+                "--output-format",
+                "json",
+                "--no-session-persistence",
+                "--permission-mode",
+                "dont_ask",
+                "--max-model-request-retries",
+                "0",
+                "--max-output-tokens",
+                "4096",
+                "--tools",
+                "",
+            ],
+            "prompt_transport": "argv",
+            "output_format": "claude-json",
+        },
     ],
 }
 
@@ -119,6 +141,15 @@ def resolve_executable(value: str) -> str | None:
     candidate = Path(value).expanduser()
     if candidate.is_absolute() or "/" in value:
         return str(candidate.resolve()) if candidate.is_file() and os.access(candidate, os.X_OK) else None
+    user_home = Path(os.environ.get("HOME", str(Path.home()))).expanduser()
+    user_candidates = (
+        user_home / ".local" / "bin" / value,
+        user_home / ".qoder-cn" / "entry" / value,
+        user_home / ".kimi-code" / "bin" / value,
+    )
+    for user_candidate in user_candidates:
+        if user_candidate.is_file() and os.access(user_candidate, os.X_OK):
+            return str(user_candidate.resolve())
     return shutil.which(value)
 
 
@@ -150,8 +181,8 @@ def validate_seat(raw: Any) -> dict[str, Any]:
 
 def validate_config(config: dict[str, Any]) -> dict[str, Any]:
     seats = [validate_seat(raw) for raw in config.get("seats", [])]
-    if not 2 <= len(seats) <= 3:
-        raise ConfigError("a run must configure two or three seats")
+    if not 2 <= len(seats) <= 4:
+        raise ConfigError("a run must configure between two and four seats")
     seat_ids = [seat["id"] for seat in seats]
     if len(set(seat_ids)) != len(seat_ids):
         raise ConfigError("seat ids must be unique")

@@ -67,6 +67,48 @@ class RoundtableCliTests(unittest.TestCase):
                 [("alpha", True), ("missing", False)],
             )
 
+    def test_doctor_prefers_user_local_cli_over_path_shadow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            user_cli_dir = tmp_path / "home" / ".local" / "bin"
+            path_cli_dir = tmp_path / "path-bin"
+            user_cli_dir.mkdir(parents=True)
+            path_cli_dir.mkdir()
+            for directory, version in ((user_cli_dir, "new"), (path_cli_dir, "old")):
+                executable = directory / "brain"
+                executable.write_text(f"#!/bin/sh\necho {version}\n")
+                executable.chmod(0o755)
+            config = tmp_path / "seats.json"
+            config.write_text(
+                json.dumps(
+                    {
+                        "seats": [
+                            {
+                                "id": seat_id,
+                                "label": seat_id.title(),
+                                "executable": "brain",
+                                "args": [],
+                                "prompt_transport": "stdin",
+                                "output_format": "text",
+                            }
+                            for seat_id in ("alpha", "bravo")
+                        ]
+                    }
+                )
+            )
+            env = os.environ.copy()
+            env["HOME"] = str(tmp_path / "home")
+            env["PATH"] = str(path_cli_dir)
+
+            result = self.run_cli("doctor", "--config", str(config), "--json", env=env)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(
+                report["seats"][0]["resolved_executable"], str((user_cli_dir / "brain").resolve())
+            )
+            self.assertEqual(report["seats"][0]["version"], "new")
+
     def test_run_completes_two_rounds_and_blinds_peer_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

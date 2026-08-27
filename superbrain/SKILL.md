@@ -52,7 +52,7 @@ Only claim that an idea was absorbed when it is traceable to that seat's Round 2
 
 ## Operational limits
 
-- Default consultation is three seats by two rounds: at most six calls, no automatic retries.
+- Default consultation is four seats by two rounds: at most eight calls, no automatic retries.
 - Each call times out after 180 seconds; the full consultation stops after 480 seconds.
 - Keep request and result files in the private temporary directory, not the user's project.
 - To diagnose seats without spending model calls, run `python3 <skill-root>/scripts/roundtable.py doctor --json`.
